@@ -1,0 +1,304 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS FOR STRONGLY-TYPED ATTRIBUTES
+// ==========================================
+
+enum Platform {
+  IOS
+  ANDROID
+  WEB
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  WALLET
+  UPI
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum ReferralStatus {
+  PENDING
+  COMPLETED
+  EXPIRED
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum SupportPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// ==========================================
+// MODELS
+// ==========================================
+
+model Auth {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usersId             String   @default(dbgenerated("gen_random_uuid()")) @map("users_id") @db.Uuid
+  authId              String   @map("auth_id") @db.Uuid
+  mobileNumber        String   @map("mobile_number") @db.VarChar(20)
+  name                String?  @db.VarChar(100)
+  email               String?  @db.VarChar(100)
+  referralCode        String?  @unique @map("referral_code") @db.VarChar(10)
+  isActive            Boolean  @default(true) @map("is_active")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  userRolesId         String   @default(dbgenerated("gen_random_uuid()")) @map("user_roles_id") @db.Uuid
+  userRolesAuthId     String   @map("user_roles_auth_id") @db.Uuid
+  roleName            String   @map("role_name") @db.VarChar(50)
+  assignedAt          DateTime @default(now()) @map("assigned_at") @db.Timestamp(6)
+  deviceTokensId      String   @default(dbgenerated("gen_random_uuid()")) @map("device_tokens_id") @db.Uuid
+  deviceTokensAuthId  String   @map("device_tokens_auth_id") @db.Uuid
+  token               String   @db.VarChar(255)
+  platform            String   @db.VarChar(50)
+  refreshTokensId     String   @default(dbgenerated("gen_random_uuid()")) @map("refresh_tokens_id") @db.Uuid
+  refreshTokensAuthId String   @map("refresh_tokens_auth_id") @db.Uuid
+  refreshTokensToken  String   @map("refresh_tokens_token") @db.VarChar(255)
+  expiresAt           DateTime @map("expires_at") @db.Timestamp(6)
+
+  @@map("AUTH")
+}
+
+model Carts {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cartId          String   @map("cart_id") @db.Uuid
+  authId          String   @map("auth_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+  cartTableId     String   @default(dbgenerated("gen_random_uuid()")) @map("Cart_id") @db.Uuid
+  cartItemsId     String   @default(dbgenerated("gen_random_uuid()")) @map("cart_items_id") @db.Uuid
+  cartItemsCartId String   @map("cart_items_cart_id") @db.Uuid
+  productId       String   @map("product_id") @db.Uuid
+  quantity        Int      @default(1)
+
+  @@map("Carts")
+}
+
+model CatalogHome {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoryName  String   @map("category_name") @db.VarChar(100)
+  categorySlug  String   @map("category_slug") @db.VarChar(100)
+  categoryImage String?  @map("category_image") @db.Text
+  sortOrder     Int      @default(0) @map("sort_order")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relationships
+  products CatalogHomeProducts[]
+
+  @@map("catalog_home")
+}
+
+model CatalogHomeProducts {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  catalogHomeId String   @map("catalog_home_id") @db.Uuid
+  productId     String   @map("product_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Relationships
+  catalogHome CatalogHome @relation(fields: [catalogHomeId], references: [id], onDelete: Cascade)
+
+  @@map("catalog_home_products")
+}
+
+model Orders {
+  id                           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoicesId                   String   @default(dbgenerated("gen_random_uuid()")) @map("invoices_id") @db.Uuid
+  orderId                      String   @map("order_id") @db.Uuid
+  customerAuthId               String   @map("customer_auth_id") @db.Uuid
+  vendorProfileId              String   @map("vendor_profile_id") @db.Uuid
+  invoiceNumber                String   @map("invoice_number") @db.VarChar(50)
+  subtotal                     Decimal  @db.Decimal(10, 2)
+  discount                     Decimal  @default(0) @db.Decimal(10, 2)
+  tax                          Decimal  @default(0) @db.Decimal(10, 2)
+  total                        Decimal  @db.Decimal(10, 2)
+  status                       String   @db.VarChar(50)
+  previousBalanceCarried       Decimal  @default(0) @map("previous_balance_carried") @db.Decimal(10, 2)
+  grandTotalDue                Decimal  @map("grand_total_due") @db.Decimal(10, 2)
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  items                        Json     @default("[]")
+  paymentTransactionsId        String   @default(dbgenerated("gen_random_uuid()")) @map("payment_transactions_id") @db.Uuid
+  paymentTransactionsOrderId   String   @map("payment_transactions_order_id") @db.Uuid
+  amount                       Decimal  @db.Decimal(10, 2)
+  paymentMethod                String   @map("payment_method") @db.VarChar(50)
+  paymentTransactionsStatus    String   @map("payment_transactions_status") @db.VarChar(50)
+  transactionReference         String   @map("transaction_reference") @db.VarChar(100)
+  paymentTransactionsCreatedAt DateTime @default(now()) @map("payment_transactions_created_at") @db.Timestamp(6)
+
+  @@map("Orders")
+}
+
+model Reorder {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reorderTemplateItemsId    String   @default(dbgenerated("gen_random_uuid()")) @map("reorder_template_items_id") @db.Uuid
+  reorderId                 String   @map("reorder_id") @db.Uuid
+  productId                 String   @map("product_id") @db.Uuid
+  quantity                  Int
+  reorderTemplatesId        String   @default(dbgenerated("gen_random_uuid()")) @map("reorder_templates_id") @db.Uuid
+  reorderTemplatesReorderId String   @map("reorder_templates_reorder_id") @db.Uuid
+  authId                    String   @map("auth_id") @db.Uuid
+  name                      String   @db.VarChar(100)
+  createdAt                 DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("Reorder")
+}
+
+model Rewards {
+  id                          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rewardCoinsId               String   @default(dbgenerated("gen_random_uuid()")) @map("reward_coins_id") @db.Uuid
+  rewardsId                   String   @map("rewards_id") @db.Uuid
+  authId                      String   @map("auth_id") @db.Uuid
+  coinBalance                 Int      @default(0) @map("coin_balance")
+  rewardVouchersId            String   @default(dbgenerated("gen_random_uuid()")) @map("reward_vouchers_id") @db.Uuid
+  rewardVouchersRewardsId     String   @map("reward_vouchers_rewards_id") @db.Uuid
+  rewardVouchersAuthId        String   @map("reward_vouchers_auth_id") @db.Uuid
+  code                        String   @db.VarChar(50)
+  description                 String?  @db.Text
+  value                       Decimal  @db.Decimal(10, 2)
+  minSpend                    Decimal  @default(0) @map("min_spend") @db.Decimal(10, 2)
+  expiresAt                   DateTime @map("expires_at") @db.Timestamp(6)
+  isActive                    Boolean  @default(true) @map("is_active")
+  createdAt                   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  referralsId                 String   @default(dbgenerated("gen_random_uuid()")) @map("referrals_id") @db.Uuid
+  referralsRewardsId          String   @map("referrals_rewards_id") @db.Uuid
+  referrerId                  String   @map("referrer_id") @db.Uuid
+  refereeId                   String   @map("referee_id") @db.Uuid
+  status                      String   @db.VarChar(50)
+  rewardGiven                 Boolean  @default(false) @map("reward_given")
+  referralsCreatedAt          DateTime @default(now()) @map("referrals_created_at") @db.Timestamp(6)
+  coinTransactionsId          String   @default(dbgenerated("gen_random_uuid()")) @map("coin_transactions_id") @db.Uuid
+  coinTransactionsRewardsId   String   @map("coin_transactions_rewards_id") @db.Uuid
+  coinTransactionsAuthId      String   @map("coin_transactions_auth_id") @db.Uuid
+  amount                      Int
+  type                        String   @db.VarChar(50)
+  referenceId                 String?  @map("reference_id") @db.VarChar(100)
+  coinTransactionsDescription String?  @map("coin_transactions_description") @db.Text
+  coinTransactionsCreatedAt   DateTime @default(now()) @map("coin_transactions_created_at") @db.Timestamp(6)
+
+  @@map("Rewards")
+}
+
+model Wallet {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  walletTransactionsId String   @default(dbgenerated("gen_random_uuid()")) @map("wallet_transactions_id") @db.Uuid
+  walletId             String   @map("wallet_id") @db.Uuid
+  authId               String   @map("auth_id") @db.Uuid
+  amount               Decimal  @db.Decimal(10, 2)
+  type                 String   @db.VarChar(50)
+  description          String?  @db.Text
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  vendorWalletId       String   @default(dbgenerated("gen_random_uuid()")) @map("vendor_wallet_id") @db.Uuid
+  vendorProfileId      String   @map("vendor_profile_id") @db.Uuid
+  walletBalance        Decimal  @default(0) @map("wallet_balance") @db.Decimal(10, 2)
+
+  @@map("Wallet")
+}
+
+model Notifications {
+  id                           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notificationsId              String   @default(dbgenerated("gen_random_uuid()")) @map("notifications_id") @db.Uuid
+  notificationsNotificationsId String   @map("notifications_notifications_id") @db.Uuid
+  authId                       String   @map("auth_id") @db.Uuid
+  title                        String   @db.VarChar(255)
+  message                      String   @db.Text
+  read                         Boolean  @default(false)
+  createdAt                    DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("Notifications")
+}
+
+model Support {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  supportMessagesId       String   @default(dbgenerated("gen_random_uuid()")) @map("support_messages_id") @db.Uuid
+  supportId               String   @map("support_id") @db.Uuid
+  ticketId                String   @map("ticket_id") @db.Uuid
+  senderId                String   @map("sender_id") @db.Uuid
+  message                 String   @db.Text
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  supportTicketsId        String   @default(dbgenerated("gen_random_uuid()")) @map("support_tickets_id") @db.Uuid
+  supportTicketsSupportId String   @map("support_tickets_support_id") @db.Uuid
+  authId                  String   @map("auth_id") @db.Uuid
+  subject                 String   @db.VarChar(255)
+  description             String   @db.Text
+  status                  String   @db.VarChar(50)
+  priority                String   @db.VarChar(50)
+  supportTicketsCreatedAt DateTime @default(now()) @map("support_tickets_created_at") @db.Timestamp(6)
+
+  @@map("Support")
+}
+
+model Products {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productName    String   @map("product_name") @db.VarChar(255)
+  description    String?  @db.Text
+  price          Decimal  @db.Decimal(10, 2)
+  stockAvailable Int      @default(0) @map("stock_available")
+  minOrderQty    Int      @default(1) @map("min_order_qty")
+  productImage   String?  @map("product_image") @db.Text
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@map("products")
+}
+
+model Vendors {
+  id                             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vendorsId                      String   @default(dbgenerated("gen_random_uuid()")) @map("vendors_id") @db.Uuid
+  vendorProfileId                String   @unique @map("vendor_profile_id") @db.Uuid
+  authId                         String   @map("auth_id") @db.Uuid
+  businessName                   String   @map("business_name") @db.VarChar(255)
+  email                          String?  @db.VarChar(100)
+  phone                          String?  @db.VarChar(20)
+  shopImage                      String?  @map("shop_image") @db.Text
+  isApproved                     Boolean  @default(false) @map("is_approved")
+  vendorsCreatedAt               DateTime @default(now()) @map("vendors_created_at") @db.Timestamp(6)
+  vendorAddressesId              String   @default(dbgenerated("gen_random_uuid()")) @map("vendor_addresses_id") @db.Uuid
+  vendorAddressesVendorProfileId String   @map("vendor_addresses_vendor_profile_id") @db.Uuid
+  addressLine1                   String?  @map("address_line1") @db.VarChar(255)
+  addressLine2                   String?  @map("address_line2") @db.VarChar(255)
+  city                           String?  @db.VarChar(100)
+  state                          String?  @db.VarChar(100)
+  postalCode                     String?  @map("postal_code") @db.VarChar(20)
+  latitude                       Decimal? @db.Decimal(10, 6)
+  longitude                      Decimal? @db.Decimal(10, 6)
+  vendorProfileTableId           String   @default(dbgenerated("gen_random_uuid()")) @map("Vendor_profile_id") @db.Uuid
+  phoneNumber                    String?  @map("phone_number") @db.VarChar(15)
+
+  @@map("vendors")
+}
