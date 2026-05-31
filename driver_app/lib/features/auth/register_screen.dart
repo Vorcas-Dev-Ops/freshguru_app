@@ -29,16 +29,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     super.dispose();
   }
 
-  void _getOtp() {
+  Future<void> _getOtp() async {
     if (_phoneController.text.length < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please enter a valid mobile number')),
       );
       return;
     }
-    setState(() {
-      _isOtpSent = true;
-    });
+
+    try {
+      await ref.read(authProvider.notifier).checkDriver(_phoneController.text);
+      setState(() {
+        _isOtpSent = true;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
+      );
+    }
   }
 
   Future<void> _verifyOtp() async {
@@ -55,7 +63,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       final authState = ref.read(authProvider);
       if (authState.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(authState.error!)),
+          SnackBar(content: Text(authState.error!.replaceAll('Exception: ', ''))),
         );
       } else if (authState.driver != null) {
         // Successful login
@@ -64,7 +72,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        SnackBar(content: Text(e.toString().replaceAll('Exception: ', ''))),
       );
     }
   }
@@ -123,7 +131,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Driver Portal - Sign In',
+                      'Join as a Delivery Partner',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -132,7 +140,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Register or login with your mobile number',
+                      'Register and start delivering fresh orders',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.black54,

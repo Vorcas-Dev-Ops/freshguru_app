@@ -49,6 +49,20 @@ class ApiService {
   }
 
   // Auth Methods (Driver)
+  Future<bool> checkDriver(String mobile) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/auth/driver/check'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'mobile_number': mobile}),
+    );
+
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      throw Exception(jsonDecode(response.body)['message']);
+    }
+  }
+
   Future<Map<String, dynamic>> loginDriver(String mobile, String otp) async {
     final response = await http.post(
       Uri.parse('$baseUrl/auth/driver/login'),

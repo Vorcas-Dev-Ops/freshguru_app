@@ -185,23 +185,13 @@ const authDriver = asyncHandler(async (req, res) => {
     let authRecord = await findAuthByMobile(mobile_number);
 
     if (!authRecord) {
-        authRecord = await prisma.auth.create({
-            data: {
-                authId: crypto.randomUUID(),
-                mobileNumber: mobile_number,
-                name: null,
-                email: null,
-                isActive: true,
-                roleName: 'DRIVER',
-                token: '',
-                platform: 'WEB',
-                refreshTokensToken: '',
-                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-                userRolesAuthId: crypto.randomUUID(),
-                deviceTokensAuthId: crypto.randomUUID(),
-                refreshTokensAuthId: crypto.randomUUID()
-            }
-        });
+        res.status(404);
+        throw new Error('Mobile number not registered. Please contact support to register.');
+    }
+
+    if (authRecord.roleName !== 'DRIVER') {
+        res.status(403);
+        throw new Error('This number is not registered as a Driver.');
     }
 
     const payload = getDriverPayload(authRecord);
@@ -253,9 +243,29 @@ const registerDriver = asyncHandler(async (req, res) => {
     }
 });
 
+// @desc    Check if driver exists and is valid
+const checkDriver = asyncHandler(async (req, res) => {
+    const { mobile_number } = req.body;
+
+    let authRecord = await findAuthByMobile(mobile_number);
+
+    if (!authRecord) {
+        res.status(404);
+        throw new Error('Mobile number not registered. Please contact support to register.');
+    }
+
+    if (authRecord.roleName !== 'DRIVER') {
+        res.status(403);
+        throw new Error('This number is not registered as a Driver.');
+    }
+
+    res.json({ success: true, message: 'Driver verified' });
+});
+
 module.exports = {
     authCustomer,
     registerCustomer,
     authDriver,
     registerDriver,
+    checkDriver,
 };

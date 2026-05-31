@@ -79,6 +79,8 @@ flutter:
     - assets/images/capcicum.png
     - assets/images/tomato.png
     - assets/images/brinjal.png
+    - assets/images/map.png
+    - assets/vegetables/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

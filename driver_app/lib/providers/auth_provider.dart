@@ -26,6 +26,18 @@ class AuthNotifier extends Notifier<AuthState> {
     return AuthState();
   }
 
+  Future<void> checkDriver(String mobile) async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final apiService = ref.read(apiServiceProvider);
+      await apiService.checkDriver(mobile);
+      state = state.copyWith(isLoading: false);
+    } catch (e) {
+      state = state.copyWith(error: e.toString().replaceAll('Exception: ', ''), isLoading: false);
+      rethrow;
+    }
+  }
+
   Future<void> login(String mobile, String otp) async {
     state = state.copyWith(isLoading: true, error: null);
     try {

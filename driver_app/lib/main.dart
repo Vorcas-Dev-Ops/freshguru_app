@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/splash_screen.dart';
 import 'features/auth/register_screen.dart';
-
+import 'features/home/home_screen.dart';
 void main() {
   runApp(
     const ProviderScope(
@@ -25,10 +25,8 @@ class FreshGuruDriverApp extends StatelessWidget {
       ),
       initialRoute: '/',
       routes: {
-        '/': (context) => const SplashScreen(
-              nextScreen: RegisterScreen(),
-            ),
-        '/home': (context) => const HomeScreenPlaceholder(title: 'Driver Home'),
+        '/': (context) => const SplashScreen(),
+        '/home': (context) => const HomeScreen(),
       },
     );
   }
