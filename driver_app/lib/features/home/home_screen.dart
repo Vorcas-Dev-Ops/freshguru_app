@@ -9,6 +9,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
+  int _currentCardIndex = 0;
+  final PageController _pageController = PageController();
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,58 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24),
               _buildStopsSection(),
               const SizedBox(height: 16),
-              _buildCard(),
+              SizedBox(
+                height: 460,
+                child: PageView(
+                  controller: _pageController,
+                  onPageChanged: (index) {
+                    setState(() {
+                      _currentCardIndex = index;
+                    });
+                  },
+                  children: [
+                    _buildCard(
+                      addressTitle: 'TC Palya Main Road',
+                      addressDesc: '6th cross, Ashirwad Colony,\nBengaluru, Karnataka - 560032',
+                      orderNumber: 'Order #45281',
+                      orderDate: 'Order placed on May 11, 2026 • 11:19 AM',
+                      item1Image: 'assets/vegetables/carrot.png',
+                      item1Name: 'Carrot (Ooty / Fresh) ',
+                      item1Qty: 'x10kg',
+                      item2Image: 'assets/vegetables/onion.png',
+                      item2Name: 'Onion ',
+                      item2Qty: 'x20kg',
+                      extraItems: '+ 12 items',
+                    ),
+                    _buildCard(
+                      addressTitle: 'MG Road',
+                      addressDesc: 'Near Brigade Road, Bengaluru,\nKarnataka - 560001',
+                      orderNumber: 'Order #45282',
+                      orderDate: 'Order placed on May 12, 2026 • 02:30 PM',
+                      item1Image: 'assets/vegetables/carrot.png', 
+                      item1Name: 'Potato ',
+                      item1Qty: 'x15kg',
+                      item2Image: 'assets/images/tomato.png',
+                      item2Name: 'Tomato ',
+                      item2Qty: 'x25kg',
+                      extraItems: '+ 15 items',
+                    ),
+                    _buildCard(
+                      addressTitle: 'Jayanagar 4th Block',
+                      addressDesc: 'Opposite Jayanagar Shopping Complex, Bengaluru,\nKarnataka - 560011',
+                      orderNumber: 'Order #45283',
+                      orderDate: 'Order placed on May 13, 2026 • 10:45 AM',
+                      item1Image: 'assets/vegetables/carrot.png', 
+                      item1Name: 'Cabbage ',
+                      item1Qty: 'x5kg',
+                      item2Image: 'assets/vegetables/onion.png',
+                      item2Name: 'Spinach ',
+                      item2Qty: 'x12kg',
+                      extraItems: '+ 10 items',
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
               _buildDots(),
               const SizedBox(height: 24),
@@ -186,7 +239,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCard() {
+  Widget _buildCard({
+    required String addressTitle,
+    required String addressDesc,
+    required String orderNumber,
+    required String orderDate,
+    required String item1Image,
+    required String item1Name,
+    required String item1Qty,
+    required String item2Image,
+    required String item2Name,
+    required String item2Qty,
+    required String extraItems,
+  }) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -221,16 +286,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'TC Palya Main Road',
-                          style: TextStyle(
+                        Text(
+                          addressTitle,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '6th cross, Ashirwad Colony,\nBengaluru, Karnataka - 560032',
+                          addressDesc,
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.black87.withOpacity(0.7),
@@ -278,9 +343,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Order #45281',
-                  style: TextStyle(
+            Text(
+              orderNumber,
+                  style: const TextStyle(
                     color: Colors.green,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -288,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Order placed on May 11, 2026 • 11:19 AM',
+                  orderDate,
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade600,
@@ -309,18 +374,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.all(4.0),
-                          child: Image.asset('assets/vegetables/carrot.png'),
+                          child: Image.asset(item1Image),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text.rich(
                         TextSpan(
-                          text: 'Carrot (Ooty / Fresh) ',
+                          text: item1Name,
                           style: const TextStyle(color: Colors.black87),
                           children: [
-                            TextSpan(text: 'x10kg', style: TextStyle(fontWeight: FontWeight.bold)),
+                            TextSpan(text: item1Qty, style: const TextStyle(fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
@@ -342,18 +407,18 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.all(4.0),
-                          child: Image.asset('assets/vegetables/onion.png'),
+                          child: Image.asset(item2Image),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text.rich(
                         TextSpan(
-                          text: 'Onion ',
+                          text: item2Name,
                           style: const TextStyle(color: Colors.black87),
                           children: [
-                            TextSpan(text: 'x20kg', style: TextStyle(fontWeight: FontWeight.bold)),
+                            TextSpan(text: item2Qty, style: const TextStyle(fontWeight: FontWeight.bold)),
                           ],
                         ),
                       ),
@@ -365,11 +430,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   children: [
                     Text(
-                      '+ 12 items',
+                      extraItems,
                       style: TextStyle(
                         color: Colors.brown.shade600,
                         fontWeight: FontWeight.w600,
-                        fontSize: 16,
+                        fontSize: 14,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -421,37 +486,40 @@ class _HomeScreenState extends State<HomeScreen> {
         height: 13,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 13,
-            height: 13,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.green, width: 1.5),
-            ),
-            child: Center(
-              child: Container(
-                width: 6,
-                height: 6,
-                decoration: const BoxDecoration(
-                  color: Colors.green,
-                  shape: BoxShape.circle,
+        children: List.generate(3, (index) {
+          bool isActive = _currentCardIndex == index;
+          if (isActive) {
+            return Container(
+              width: 13,
+              height: 13,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.green, width: 1.5),
+              ),
+              child: Center(
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  decoration: const BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
+            );
+          }
+          return Container(
+            width: 6,
+            height: 6,
+            decoration: const BoxDecoration(
+              color: Colors.grey,
+              shape: BoxShape.circle,
             ),
-          ),
-          for (var i = 0; i < 5; i++)
-            Container(
-              width: 6,
-              height: 6,
-              decoration: const BoxDecoration(
-                color: Colors.grey,
-                shape: BoxShape.circle,
-              ),
-            ),
-        ],
+          );
+        }),
       ),
-    ));
+      ),
+    );
   }
 
   Widget _buildBottomNavigationBar() {

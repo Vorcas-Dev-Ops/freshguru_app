@@ -7,6 +7,7 @@ import '../cart/cart_screen.dart';
 import '../reorder/reorder_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/order_details_screen.dart';
+import '../profile/my_orders_screen.dart';
 import '../../services/api_service.dart';
 import '../../models/product.dart';
 import '../../providers/auth_provider.dart';
@@ -258,8 +259,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               },
               onNavigateToOrders: () {
                 setState(() {
-                  _bottomNavIndex = 2; // Go to Reorder tab
+                  _bottomNavIndex = 0;
                 });
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MyOrdersScreen(),
+                  ),
+                );
               },
             )
           : _bottomNavIndex == 2
@@ -770,11 +777,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           unselectedLabelStyle: const TextStyle(fontSize: 12),
           showUnselectedLabels: true,
-          items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home_rounded, size: 30), label: 'Home'),
-            BottomNavigationBarItem(icon: Icon(Icons.shopping_cart_outlined, size: 30), label: 'Cart'),
-            BottomNavigationBarItem(icon: Icon(Icons.sync_rounded, size: 30), label: 'Reorder'),
-            BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded, size: 30), label: 'Profile'),
+          items: [
+            const BottomNavigationBarItem(icon: Icon(Icons.home_rounded, size: 30), label: 'Home'),
+            BottomNavigationBarItem(
+              icon: Badge(
+                isLabelVisible: ref.watch(cartProvider).isNotEmpty,
+                label: Text('${ref.watch(cartProvider).length}'),
+                backgroundColor: const Color(0xFFD84315),
+                child: const Icon(Icons.shopping_cart_outlined, size: 30),
+              ),
+              label: 'Cart',
+            ),
+            const BottomNavigationBarItem(icon: Icon(Icons.sync_rounded, size: 30), label: 'Reorder'),
+            const BottomNavigationBarItem(icon: Icon(Icons.person_outline_rounded, size: 30), label: 'Profile'),
           ],
         ),
       ),

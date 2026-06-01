@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
 import '../../providers/profile_provider.dart';
 import '../../services/api_service.dart';
 import '../auth/approval_pending_screen.dart';
@@ -21,6 +22,7 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
   String _initialShopName = '';
   String _initialAddress = '';
   String _initialCategory = 'Super Mart 🏢';
+  String _shopImage = '';
 
   @override
   void initState() {
@@ -41,6 +43,7 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
       setState(() {
         _initialShopName = profile['business_name'] ?? '';
         _shopNameController.text = _initialShopName;
+        _shopImage = profile['shop_image'] ?? '';
         
         final String address1 = profile['address_line1']?.toString() ?? '';
         final String city = profile['city']?.toString() ?? '';
@@ -207,6 +210,27 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
     }
   }
 
+  Widget _buildImage(String imageUrl) {
+    if (imageUrl.isEmpty) {
+      return Image.asset('assets/images/shop_1.png', fit: BoxFit.cover);
+    } else if (imageUrl.startsWith('assets/')) {
+      return Image.asset(imageUrl, fit: BoxFit.cover, errorBuilder: (c, e, s) => Image.asset('assets/images/shop_1.png', fit: BoxFit.cover));
+    } else if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+      return Image.network(imageUrl, fit: BoxFit.cover, errorBuilder: (c, e, s) => Image.asset('assets/images/shop_1.png', fit: BoxFit.cover));
+    } else {
+      try {
+        var b64 = imageUrl.contains(',') ? imageUrl.split(',').last : imageUrl;
+        b64 = b64.replaceAll('-', '+').replaceAll('_', '/').replaceAll(RegExp(r'[^A-Za-z0-9+/=]'), '');
+        int padLength = (4 - b64.length % 4) % 4;
+        b64 = b64.padRight(b64.length + padLength, '=');
+        if (b64.isEmpty) return Image.asset('assets/images/shop_1.png', fit: BoxFit.cover);
+        return Image.memory(base64Decode(b64), fit: BoxFit.cover, errorBuilder: (c, e, s) => Image.asset('assets/images/shop_1.png', fit: BoxFit.cover));
+      } catch (e) {
+        return Image.asset('assets/images/shop_1.png', fit: BoxFit.cover);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -318,21 +342,10 @@ class _ShopDetailsScreenState extends ConsumerState<ShopDetailsScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    'assets/images/shop_1.png',
+                  child: SizedBox(
                     width: 140,
                     height: 100,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    'assets/images/shop_2.png',
-                    width: 140,
-                    height: 100,
-                    fit: BoxFit.cover,
+                    child: _buildImage(_shopImage),
                   ),
                 ),
               ],
